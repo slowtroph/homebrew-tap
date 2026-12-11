@@ -18,9 +18,13 @@ class Aeropanel < Formula
       AeroPanel needs AeroSpace 0.21.0 or newer:
         brew install --cask nikitabobko/tap/aerospace
 
-      To add AeroPanel to your Applications folder and start it:
+      To add AeroPanel to your Applications folder and start it
+      (delete ~/Applications/AeroPanel.app first if it is a copy built from source):
         ln -sfn #{opt_prefix}/AeroPanel.app ~/Applications/AeroPanel.app
         open ~/Applications/AeroPanel.app
+
+      Homebrew refreshes this tap once a day on its own. To get a new release sooner:
+        brew update && brew upgrade aeropanel
     EOS
   end
 
