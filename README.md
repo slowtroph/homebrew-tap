@@ -8,6 +8,7 @@ Homebrew formulae by slowtroph.
 
 ```sh
 brew tap slowtroph/tap
+brew trust slowtroph/tap   # Homebrew 7 and newer
 brew install aeropanel
 ```
 
