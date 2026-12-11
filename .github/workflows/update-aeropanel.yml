@@ -1,0 +1,60 @@
+name: Update aeropanel
+
+# Every six hours: when AeroPanel has a new release, point the formula at it,
+# build and test it on macOS, then commit the new formula.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-aeropanel
+
+jobs:
+  update:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the latest AeroPanel release
+        id: rel
+        run: |
+          tag=$(gh api repos/slowtroph/aeropanel/releases/latest --jq .tag_name)
+          current=$(sed -n 's|.*/archive/refs/tags/\(v[^"]*\)\.tar\.gz".*|\1|p' Formula/aeropanel.rb)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$tag" != "$current" ]; then echo "new=true" >> "$GITHUB_OUTPUT"; else echo "new=false" >> "$GITHUB_OUTPUT"; fi
+          echo "Release $tag, formula $current"
+
+      - name: Update the formula
+        if: steps.rel.outputs.new == 'true'
+        run: |
+          url="https://github.com/slowtroph/aeropanel/archive/refs/tags/${{ steps.rel.outputs.tag }}.tar.gz"
+          sha=$(curl -fsSL "$url" | shasum -a 256 | cut -d' ' -f1)
+          sed -i '' -E "s|^  url \".*\"|  url \"$url\"|; s|^  sha256 \".*\"|  sha256 \"$sha\"|" Formula/aeropanel.rb
+          git --no-pager diff
+
+      - name: Build and test
+        if: steps.rel.outputs.new == 'true'
+        run: |
+          tap="$(brew --repository)/Library/Taps/slowtroph/homebrew-tap"
+          mkdir -p "$(dirname "$tap")"
+          cp -R "$GITHUB_WORKSPACE" "$tap"
+          brew trust slowtroph/tap 2>/dev/null || true
+          brew audit --strict slowtroph/tap/aeropanel
+          brew install --build-from-source slowtroph/tap/aeropanel
+          brew test slowtroph/tap/aeropanel
+
+      - name: Commit
+        if: steps.rel.outputs.new == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "aeropanel ${{ steps.rel.outputs.tag }}"
+          git push

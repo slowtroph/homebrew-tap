@@ -13,3 +13,5 @@ brew install aeropanel
 ```
 
 The formulae build from source on your Mac.
+
+A workflow updates the formula within a few hours of a new AeroPanel release, after building and testing it on macOS.
