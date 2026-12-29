@@ -1,8 +1,8 @@
 class Aeropanel < Formula
   desc "Slide-in panel for the AeroSpace tiling window manager"
   homepage "https://github.com/slowtroph/aeropanel"
-  url "https://github.com/slowtroph/aeropanel/archive/refs/tags/v0.2.3.tar.gz"
-  sha256 "68f86a33d48dc13c73fc4354305865bfa2ff9f11861bf0e942c25e100f79184f"
+  url "https://github.com/slowtroph/aeropanel/archive/refs/tags/v0.3.0.tar.gz"
+  sha256 "d54cf79b3bef377d579e7ac5d0c8d33e1b851153c5559d5257af16230a3ccb89"
   license "MIT"
   head "https://github.com/slowtroph/aeropanel.git", branch: "main"
 
